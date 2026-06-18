@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>উপন্যাস সমগ্র — বুক রিডার</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* বেসিক বুকিশ থিম ও ব্যাকগ্রাউন্ড */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        body { 
+            background-color: #e5dac1; /* লাইব্রেরির টেবিল বা কাঠের মতো কালার */
+            color: #2b2214; 
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 30px;
+        }
+        
+        /* উপরের আধুনিক সূচিপত্র বা বুকমার্ক বার */
+        .book-header {
+            position: sticky;
+            top: 0;
+            background-color: #decfa6;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            padding: 10px 5px;
+            z-index: 1000;
+            border-bottom: 2px solid #bfae83;
+        }
+        
+        .menu-title {
+            font-size: 13px;
+            text-align: center;
+            color: #614e30;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .button-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 0 10px 5px 10px;
+            scrollbar-width: none;
+        }
+        
+        .button-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ভিন্টেজ স্টাইলের পেপার বাটন */
+        .btn {
+            font-family: 'Hind Siliguri', sans-serif;
+            padding: 6px 14px;
+            white-space: nowrap;
+            background-color: #fffdf7;
+            color: #4a3b26;
+            border: 1px solid #c7ba9d;
+            border-bottom: 3px solid #a89979;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:active, .btn.active { 
+            background-color: #4a3b26; 
+            color: #fffdf7;
+            border-color: #4a3b26;
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        /* খোলা বইয়ের মতো পাতা (Open Book Concept) */
+        .book-container {
+            max-width: 680px; 
+            margin: 25px auto;
+            padding: 0 12px;
+        }
+
+        .book-page {
+            background-color: #fffdf6; /* খাঁটি অফ-হোয়াইট কাগজের পাতা */
+            background-image: radial-gradient(#f3ede0 1px, transparent 0); /* হালকা কাগজের টেক্সচার */
+            background-size: 4px 4px;
+            
+            /* বইয়ের পাতার চারপাশের ডাবল বর্ডার ও বাস্তবসম্মত ছায়া */
+            border: 1px solid #dcd1b4;
+            border-right: 4px solid #d0c3a2; 
+            border-bottom: 4px solid #cbd2be;
+            box-shadow: 
+                0 1px 3px rgba(0,0,0,0.05), 
+                0 10px 25px rgba(43, 34, 20, 0.15),
+                inset 15px 0 30px rgba(0,0,0,0.02); /* ভেতরের হালকা ভাঁজের ছায়া */
+            
+            border-radius: 4px 16px 16px 4px; /* ডানের কোণাগুলো বইয়ের পাতার মতো সামান্য গোল */
+            padding: 40px 25px;
+            min-height: 82vh;
+            position: relative;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* পাতা ওল্টানোর অ্যানিমেশন ক্লাস */
+        .page-flip {
+            opacity: 0.3;
+            transform: scale(0.99) rotateY(-2deg);
+        }
+        
+        /* অধ্যায়ের নাম বা টাইটেল */
+        .chapter-title { 
+            font-size: 25px; 
+            color: #3d2f1c; 
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 35px; 
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        /* সুন্দর রাজকীয় বুক ডিভাইডার */
+        .chapter-title::after {
+            content: " ❖ ❖ ❖ ";
+            display: block;
+            font-size: 11px;
+            color: #a89979;
+            margin-top: 8px;
+            font-weight: normal;
+        }
+
+        /* মূল উপন্যাসের লেখার স্টাইল */
+        .story-text {
+            font-size: 19.5px; 
+            line-height: 2.1; /* চোখের আরামের জন্য পারফেক্ট স্পেসিং */
+            text-align: justify; /* দুই পাশ সমান (বইয়ের মতো) */
+            white-space: pre-wrap; 
+            color: #1f180f;
+            text-justify: inter-word;
+            word-spacing: 1px;
+        }
+        
+        /* ড্রপ ক্যাপ (Drop Cap): গল্পের প্রথম অক্ষরটি বড় করার জন্য */
+        .story-text::first-letter {
+            font-size: 50px;
+            font-weight: 700;
+            float: left;
+            margin-right: 8px;
+            line-height: 1;
+            color: #8c251e; /* বইয়ের শুরুর অক্ষরের মতো লালচে/মেরুন রঙ */
+            font-family: 'Times New Roman', serif;
+        }
+        
+        /* ফুটার বা পেজ নাম্বার এরিয়া */
+        .book-footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #8c7f65;
+            border-top: 1px dashed #e8dfc7;
+            padding-top: 15px;
+        }
+        
+        .status-msg {
+            text-align: center;
+            color: #8c7653;
+            margin-top: 60px;
+            font-size: 18px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-header">
+        <div class="menu-title">📖 সূচিপত্র — উপন্যাস সমগ্র</div>
+        <div class="button-bar">
+            <button class="btn" onclick="loadStory('up_1.txt', 'প্রথম পরিচ্ছেদ', this)">১ম</button>
+            <button class="btn" onclick="loadStory('up_2.txt', 'দ্বিতীয় পরিচ্ছেদ', this)">২য়</button>
+            <button class="btn" onclick="loadStory('up_3.txt', 'তৃতীয় পরিচ্ছেদ', this)">৩য়</button>
+            <button class="btn" onclick="loadStory('up_4.txt', 'চতুর্থ পরিচ্ছেদ', this)">৪র্থ</button>
+            <button class="btn" onclick="loadStory('up_5.txt', 'পঞ্চম পরিচ্ছেদ', this)">৫ম</button>
+            <button class="btn" onclick="loadStory('up_6.txt', 'ষষ্ঠ পরিচ্ছেদ', this)">৬ষ্ঠ</button>
+            <button class="btn" onclick="loadStory('up_7.txt', 'সপ্তম পরিচ্ছেদ', this)">৭ম</button>
+            <button class="btn" onclick="loadStory('up_8.txt', 'অষ্টম পরিচ্ছেদ', this)">৮ম</button>
+            <button class="btn" onclick="loadStory('up_9.txt', 'নবম পরিচ্ছেদ', this)">৯ম</button>
+            <button class="btn" onclick="loadStory('up_10.txt', 'দশম পরিচ্ছেদ', this)">১০ম</button>
+        </div>
+    </div>
+
+    <div class="book-container">
+        <div class="book-page" id="page-element">
+            <div id="book-content">
+                <h2 class="chapter-title">উপন্যাস সমগ্র</h2>
+                <p class="status-msg">পড়া শুরু করতে ওপরে থাকা সূচিপত্রের যেকোনো একটি পর্বে স্পর্শ করুন।</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadStory(fileName, title, element) {
+            const contentDiv = document.getElementById('book-content');
+            const pageElement = document.getElementById('page-element');
+            
+            // বাটন সিলেকশন চেঞ্জ
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            
+            // পাতা ওল্টানোর ভিজ্যুয়াল ইফেক্ট শুরু (Page Flip Effect)
+            pageElement.classList.add('page-flip');
+            
+            setTimeout(() => {
+                fetch(fileName)
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.text();
+                    })
+                    .then(data => {
+                        contentDiv.innerHTML = `
+                            <h2 class="chapter-title">${title}</h2>
+                            <div class="story-text">${data}</div>
+                            <div class="book-footer">❖ উপন্যাস সমগ্র ❖</div>
+                        `;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    })
+                    .catch(() => {
+                        contentDiv.innerHTML = `
+                            <h2 class="chapter-title">ত্রুটি</h2>
+                            <p class="status-msg" style="color: #ba3c3c;">দুঃখিত, এই পাতাটি ছেঁড়া বা ফাইলটি খুঁজে পাওয়া যায়নি।</p>
+                        `;
+                    })
+                    .finally(() => {
+                        // পাতা ওল্টানো শেষ, ইফেক্ট রিমুভ
+                        pageElement.classList.remove('page-flip');
+                    });
+            }, 300); // ৩০০ মিলিসেকেন্ডের একটি স্মুথ ট্রানজিশন গ্যাপ
+        }
+    </script>
+</body>
+</html>
