@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>উপন্যাস সমগ্র — বুক রিডার</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* বেসিক বুকিশ থিম ও ব্যাকগ্রাউন্ড */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+        body { 
+            background-color: #e5dac1; /* লাইব্রেরির টেবিল বা কাঠের মতো কালার */
+            color: #2b2214; 
+            font-family: 'Hind Siliguri', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 30px;
+        }
+        
+        /* উপরের আধুনিক সূচিপত্র বা বুকমার্ক বার */
+        .book-header {
+            position: sticky;
+            top: 0;
+            background-color: #decfa6;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            padding: 10px 5px;
+            z-index: 1000;
+            border-bottom: 2px solid #bfae83;
+        }
+        
+        .menu-title {
+            font-size: 13px;
+            text-align: center;
+            color: #614e30;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .button-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 8px;
+            padding: 0 10px 5px 10px;
+            scrollbar-width: none;
+        }
+        
+        .button-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ভিন্টেজ স্টাইলের পেপার বাটন */
+        .btn {
+            font-family: 'Hind Siliguri', sans-serif;
+            padding: 6px 14px;
+            white-space: nowrap;
+            background-color: #fffdf7;
+            color: #4a3b26;
+            border: 1px solid #c7ba9d;
+            border-bottom: 3px solid #a89979;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:active, .btn.active { 
+            background-color: #4a3b26; 
+            color: #fffdf7;
+            border-color: #4a3b26;
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        /* শুনুন বাটনের স্পেশাল স্টাইল */
+        .listen-btn {
+            background-color: #8c251e !important;
+            color: #fffdf7 !important;
+            border-color: #6b1a14 !important;
+            border-bottom-color: #4a100b !important;
+            font-weight: 700;
+        }
+
+        .listen-btn:active {
+            background-color: #6b1a14 !important;
+        }
+
+        .listen-btn.playing {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* খোলা বইয়ের মতো পাতা (Open Book Concept) */
+        .book-container {
+            max-width: 680px; 
+            margin: 25px auto;
+            padding: 0 12px;
+        }
+
+        .book-page {
+            background-color: #fffdf6; /* খাঁটি অফ-হোয়াইট কাগজের পাতা */
+            background-image: radial-gradient(#f3ede0 1px, transparent 0); /* হালকা কাগজের টেক্সচার */
+            background-size: 4px 4px;
+            
+            /* বইয়ের পাতার চারপাশের ডাবল বর্ডার ও বাস্তবসম্মত ছায়া */
+            border: 1px solid #dcd1b4;
+            border-right: 4px solid #d0c3a2; 
+            border-bottom: 4px solid #cbd2be;
+            box-shadow: 
+                0 1px 3px rgba(0,0,0,0.05), 
+                0 10px 25px rgba(43, 34, 20, 0.15),
+                inset 15px 0 30px rgba(0,0,0,0.02); /* ভেতরের হালকা ভাঁজের ছায়া */
+            
+            border-radius: 4px 16px 16px 4px; /* ডানের কোণাগুলো বইয়ের পাতার মতো সামান্য গোল */
+            padding: 40px 25px;
+            min-height: 82vh;
+            position: relative;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        /* পাতা ওল্টানোর অ্যানিমেশন ক্লাস */
+        .page-flip {
+            opacity: 0.3;
+            transform: scale(0.99) rotateY(-2deg);
+        }
+        
+        /* অধ্যায়ের নাম বা টাইটেল */
+        .chapter-title { 
+            font-size: 25px; 
+            color: #3d2f1c; 
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 35px; 
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        /* সুন্দর রাজকীয় বুক ডিভাইডার */
+        .chapter-title::after {
+            content: " ❖ ❖ ❖ ";
+            display: block;
+            font-size: 11px;
+            color: #a89979;
+            margin-top: 8px;
+            font-weight: normal;
+        }
+
+        /* মূল উপন্যাসের লেখার স্টাইল */
+        .story-text {
+            font-size: 19.5px; 
+            line-height: 2.1; /* চোখের আরামের জন্য পারফেক্ট স্পেসিং */
+            text-align: justify; /* দুই পাশ সমান (বইয়ের মতো) */
+            white-space: pre-wrap; 
+            color: #1f180f;
+            text-justify: inter-word;
+            word-spacing: 1px;
+        }
+        
+        /* ড্রপ ক্যাপ (Drop Cap): গল্পের প্রথম অক্ষরটি বড় করার জন্য */
+        .story-text::first-letter {
+            font-size: 50px;
+            font-weight: 700;
+            float: left;
+            margin-right: 8px;
+            line-height: 1;
+            color: #8c251e; /* বইয়ের শুরুর অক্ষরের মতো লালচে/মেরুন রঙ */
+            font-family: 'Times New Roman', serif;
+        }
+        
+        /* ফুটার বা পেজ নাম্বার এরিয়া */
+        .book-footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #8c7f65;
+            border-top: 1px dashed #e8dfc7;
+            padding-top: 15px;
+        }
+        
+        .status-msg {
+            text-align: center;
+            color: #8c7653;
+            margin-top: 60px;
+            font-size: 18px;
+            font-style: italic;
+        }
+
+        /* প্রস্তুত/চলছে সতর্কতা */
+        .audio-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #8c251e;
+            color: #fffdf7;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 999;
+            animation: slideIn 0.3s ease;
+        }
+
+        .audio-status.visible {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* কন্ট্রোল প্যানেল */
+        .audio-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #fffdf7;
+            padding: 12px 16px;
+            border-radius: 50px;
+            border: 2px solid #8c251e;
+            display: none;
+            z-index: 999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            gap: 10px;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2b2214;
+        }
+
+        .audio-controls.visible {
+            display: flex;
+        }
+
+        .audio-controls button {
+            background-color: #8c251e;
+            color: #fffdf7;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .audio-controls button:hover {
+            background-color: #6b1a14;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-header">
+        <div class="menu-title">📖 সূচিপত্র — উপন্যাস সমগ্র</div>
+        <div class="button-bar">
+            <button class="btn" onclick="loadStory('up_1.txt', 'প্রথম পরিচ্ছেদ', this)">১ম</button>
+            <button class="btn" onclick="loadStory('up_2.txt', 'দ্বিতীয় পরিচ্ছেদ', this)">২য়</button>
+            <button class="btn" onclick="loadStory('up_3.txt', 'তৃতীয় পরিচ্ছেদ', this)">৩য়</button>
+            <button class="btn" onclick="loadStory('up_4.txt', 'চতুর্থ পরিচ্ছেদ', this)">৪র্থ</button>
+            <button class="btn" onclick="loadStory('up_5.txt', 'পঞ্চম পরিচ্ছেদ', this)">৫ম</button>
+            <button class="btn" onclick="loadStory('up_6.txt', 'ষষ্ঠ পরিচ্ছেদ', this)">৬ষ্ঠ</button>
+            <button class="btn" onclick="loadStory('up_7.txt', 'সপ্তম পরিচ্ছেদ', this)">৭ম</button>
+            <button class="btn" onclick="loadStory('up_8.txt', 'অষ্টম পরিচ্ছেদ', this)">৮ম</button>
+            <button class="btn" onclick="loadStory('up_9.txt', 'নবম পরিচ্ছেদ', this)">৯ম</button>
+            <button class="btn" onclick="loadStory('up_10.txt', 'দশম পরিচ্ছেদ', this)">১০ম</button>
+            <button class="btn listen-btn" id="listen-btn" onclick="toggleListenMode()" title="পড়ে শোনান — অটোস্ক্রল সহ">🔊 শুনুন</button>
+        </div>
+    </div>
+
+    <div class="book-container">
+        <div class="book-page" id="page-element">
+            <div id="book-content">
+                <h2 class="chapter-title">উপন্যাস সমগ্র</h2>
+                <p class="status-msg">পড়া শুরু করতে ওপরে থাকা সূচিপত্রের যেকোনো একটি পর্বে স্পর্শ করুন।</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- অডিও স্ট্যাটাস মেসেজ -->
+    <div class="audio-status" id="audio-status">🎧 শ্রবণ চলছে...</div>
+
+    <!-- অডিও কন্ট্রোল প্যানেল -->
+    <div class="audio-controls" id="audio-controls">
+        <button onclick="pauseAudio()">⏸️ থামান</button>
+        <button onclick="resumeAudio()">▶️ চালিয়ে যান</button>
+        <button onclick="stopAudio()">⏹️ থামিয়ে দিন</button>
+    </div>
+
+    <script>
+        // গ্লোবাল ভেরিয়েবল
+        let currentText = '';
+        let isListening = false;
+        let speechUtterance = null;
+        let textIndex = 0;
+        let scrollInterval = null;
+
+        // পেজ লোড করুন এবং শোনা শুরু করুন
+        function loadStory(fileName, title, element) {
+            const contentDiv = document.getElementById('book-content');
+            const pageElement = document.getElementById('page-element');
+            
+            // বাটন সিলেকশন চেঞ্জ
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => {
+                if (btn !== document.getElementById('listen-btn')) {
+                    btn.classList.remove('active');
+                }
+            });
+            element.classList.add('active');
+            
+            // পাতা ওল্টানোর ভিজ্যুয়াল ইফেক্ট শুরু
+            pageElement.classList.add('page-flip');
+            
+            setTimeout(() => {
+                fetch(fileName)
+                    .then(res => {
+                        if (!res.ok) throw new Error();
+                        return res.text();
+                    })
+                    .then(data => {
+                        currentText = data;
+                        contentDiv.innerHTML = `
+                            <h2 class="chapter-title">${title}</h2>
+                            <div class="story-text">${data}</div>
+                            <div class="book-footer">❖ উপন্যাস সমগ্র ❖</div>
+                        `;
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        
+                        // যদি শুনুন মোড চালু থাকে তাহলে পড়া শুরু করুন
+                        if (isListening) {
+                            startListening(data, title);
+                        }
+                    })
+                    .catch(() => {
+                        contentDiv.innerHTML = `
+                            <h2 class="chapter-title">ত্রুটি</h2>
+                            <p class="status-msg" style="color: #ba3c3c;">দুঃখিত, এই পাতাটি ছেঁড়া বা ফাইলটি খুঁজে পাওয়া যায়নি।</p>
+                        `;
+                    })
+                    .finally(() => {
+                        pageElement.classList.remove('page-flip');
+                    });
+            }, 300);
+        }
+
+        // শুনুন মোড টগল করুন
+        function toggleListenMode() {
+            const listenBtn = document.getElementById('listen-btn');
+            
+            if (isListening) {
+                stopAudio();
+                isListening = false;
+                listenBtn.classList.remove('playing');
+            } else {
+                isListening = true;
+                listenBtn.classList.add('playing');
+                
+                if (currentText) {
+                    startListening(currentText, document.querySelector('.chapter-title').textContent);
+                } else {
+                    alert('দয়া করে প্রথমে একটি পর্ব নির্বাচন করুন।');
+                    isListening = false;
+                    listenBtn.classList.remove('playing');
+                }
+            }
+        }
+
+        // পড়া শুরু করুন
+        function startListening(text, title) {
+            // বাংলা টেক্সট পরিষ্কার করুন
+            const cleanText = text.replace(/<[^>]*>/g, '').trim();
+            
+            // অডিও API ইনিশিয়ালাইজ করুন
+            speechUtterance = new SpeechSynthesisUtterance(cleanText);
+            speechUtterance.lang = 'bn-BD'; // বাংলা ভাষা
+            speechUtterance.rate = 0.9; // স্বাভাবিক গতি
+            speechUtterance.pitch = 1; // স্বাভাবিক টোন
+            speechUtterance.volume = 1;
+
+            // অডিও ইভেন্ট
+            speechUtterance.onstart = () => {
+                document.getElementById('audio-status').classList.add('visible');
+                document.getElementById('audio-controls').classList.add('visible');
+                startAutoScroll();
+                console.log('📢 শ্রবণ শুরু হয়েছে');
+            };
+
+            speechUtterance.onend = () => {
+                stopAutoScroll();
+                document.getElementById('audio-status').classList.remove('visible');
+                document.getElementById('audio-controls').classList.remove('visible');
+                const listenBtn = document.getElementById('listen-btn');
+                listenBtn.classList.remove('playing');
+                isListening = false;
+                console.log('📢 শ্রবণ শেষ হয়েছে');
+            };
+
+            speechUtterance.onerror = (event) => {
+                console.error('🔴 অডিও ত্রুটি:', event.error);
+                alert('দুঃখিত, শব্দ পাঠ করতে ত্রুটি হয়েছে। আপনার ব্রাউজার এই ফিচার সমর্থন করে না।');
+                const listenBtn = document.getElementById('listen-btn');
+                listenBtn.classList.remove('playing');
+                isListening = false;
+            };
+
+            // কথা বলা শুরু করুন
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(speechUtterance);
+        }
+
+        // অটো স্ক্রল শুরু করুন
+        function startAutoScroll() {
+            let scrollPos = 0;
+            const scrollStep = 2;
+            const scrollDelay = 30;
+
+            scrollInterval = setInterval(() => {
+                window.scrollBy(0, scrollStep);
+                scrollPos += scrollStep;
+            }, scrollDelay);
+        }
+
+        // অটো স্ক্রল থামান
+        function stopAutoScroll() {
+            if (scrollInterval) {
+                clearInterval(scrollInterval);
+                scrollInterval = null;
+            }
+        }
+
+        // পড়া থামান (পজ)
+        function pauseAudio() {
+            window.speechSynthesis.pause();
+            stopAutoScroll();
+        }
+
+        // পড়া চালিয়ে যান
+        function resumeAudio() {
+            window.speechSynthesis.resume();
+            startAutoScroll();
+        }
+
+        // পড়া সম্পূর্ণ থামিয়ে দিন
+        function stopAudio() {
+            window.speechSynthesis.cancel();
+            stopAutoScroll();
+            document.getElementById('audio-status').classList.remove('visible');
+            document.getElementById('audio-controls').classList.remove('visible');
+            const listenBtn = document.getElementById('listen-btn');
+            listenBtn.classList.remove('playing');
+            isListening = false;
+        }
+
+        // পেজ ছেড়ে যাওয়ার সময় অডিও বন্ধ করুন
+        window.addEventListener('beforeunload', () => {
+            window.speechSynthesis.cancel();
+        });
+    </script>
+</body>
+</html>
